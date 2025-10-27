@@ -1,0 +1,142 @@
+@page
+@model YemekSiparis.Pages.OrdersModel
+@{
+    ViewData["Title"] = "Siparişler";
+}
+
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-5 fw-bold text-success">📄 Bugünkü Siparişler</h1>
+            <p class="text-muted">@DateTime.Today.ToString("dd MMMM yyyy") - Toplam: @Model.Orders.Count sipariş</p>
+        </div>
+        <div class="col-auto">
+            <a asp-page="/Index" class="btn btn-secondary btn-lg me-2">
+                ← Ana Sayfaya Dön
+            </a>
+        </div>
+    </div>
+
+
+    @if (Model.Orders.Any())
+    {
+        <div class="row mb-4">
+            <div class="col">
+                <form method="post" asp-page-handler="Download" class="d-inline">
+                    <button type="submit" class="btn btn-primary btn-lg me-2">
+                        💾 TXT Olarak İndir
+                    </button>
+                </form>
+                <form method="post" asp-page-handler="Copy" class="d-inline">
+                    <button type="submit" class="btn btn-info btn-lg text-white">
+                        📋 Panoya Kopyala
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Siparişlerin Önizlemesi -->
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">📋 Sipariş Listesi</h4>
+            </div>
+            <div class="card-body">
+                @foreach (var order in Model.Orders)
+                {
+                    <div class="border rounded p-3 mb-3 bg-light">
+                        <h5 class="text-primary fw-bold mb-2">
+                            👤 @order.FullName
+                            <small class="text-muted float-end">🕒 @order.OrderDate.ToString("HH:mm")</small>
+                        </h5>
+                        <div class="bg-white p-2 rounded border">
+                            <pre class="mb-0" style="white-space: pre-wrap; font-family: inherit;">@order.RequestText</pre>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Metin Formatı Önizleme -->
+        <div class="card shadow mt-4">
+            <div class="card-header bg-secondary text-white">
+                <h4 class="mb-0">📝 TXT Format Önizlemesi</h4>
+            </div>
+            <div class="card-body">
+                <pre class="bg-light p-3 rounded border" style="max-height: 400px; overflow-y: auto;">@Model.OrdersText</pre>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning" role="alert">
+            <h4 class="alert-heading">⚠️ Henüz Sipariş Yok</h4>
+            <p>Bugün için henüz sipariş verilmemiş.</p>
+            <hr>
+            <p class="mb-0">
+                <a asp-page="/Index" class="btn btn-warning">
+                    Sipariş Vermek İçin Tıklayın
+                </a>
+            </p>
+        </div>
+    }
+</div>
+
+<script>
+    // Sayfa yüklendiğinde mesajları göster
+    $(document).ready(function() {
+        @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+        {
+            <text>
+            showToast('@Html.Raw(Model.SuccessMessage)', 'success');
+            </text>
+        }
+        
+        // Clipboard kopyalama
+        @if (TempData["OrdersTextToCopy"] != null)
+        {
+            <text>
+            var textToCopy = @Html.Raw(Json.Serialize(TempData["OrdersTextToCopy"]));
+            
+            // Modern Clipboard API kullan
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(textToCopy).then(function() {
+                    showToast('✅ Siparişler panoya kopyalandı!', 'success');
+                }).catch(function(err) {
+                    console.error('Clipboard hatası:', err);
+                    // Fallback yöntemi dene
+                    copyToClipboardFallback(textToCopy);
+                });
+            } else {
+                // Fallback yöntemi
+                copyToClipboardFallback(textToCopy);
+            }
+            </text>
+        }
+    });
+    
+    // Fallback clipboard kopyalama fonksiyonu
+    function copyToClipboardFallback(text) {
+        var textArea = document.createElement("textarea");
+        textArea.value = text;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-999999px";
+        textArea.style.top = "-999999px";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        
+        try {
+            var successful = document.execCommand('copy');
+            if (successful) {
+                showToast('✅ Siparişler panoya kopyalandı!', 'success');
+            } else {
+                showToast('❌ Panoya kopyalama başarısız oldu.', 'error');
+            }
+        } catch (err) {
+            showToast('❌ Panoya kopyalama desteklenmiyor: ' + err, 'error');
+        }
+        
+        document.body.removeChild(textArea);
+    }
+</script>
+

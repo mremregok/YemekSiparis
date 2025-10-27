@@ -1,0 +1,206 @@
+﻿@page
+@model YemekSiparis.Pages.IndexModel
+@{
+    ViewData["Title"] = "Sipariş Ver";
+}
+
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-5 fw-bold text-primary">🍽️ Sultan Yemek Sipariş Sistemi</h1>
+            @if (Model.CurrentMenu != null)
+            {
+                <p class="text-muted">Menü Tarihi: @Model.CurrentMenu.Date.ToString("dd MMMM yyyy")</p>
+            }
+            else
+            {
+                <p class="text-danger">⚠️ Menü yüklenmedi - Lütfen menü ekleyin</p>
+            }
+        </div>
+        <div class="col-auto">
+            <a asp-page="/MenuManagement" class="btn btn-warning btn-lg me-2">
+                📋 Menü Yönetimi
+            </a>
+            <a asp-page="/Orders" class="btn btn-success btn-lg">
+                📄 Siparişleri Görüntüle
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Sol Panel - Menü Görüntüleme -->
+        <div class="col-md-7">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">📖 Günün Menüsü</h4>
+                </div>
+                <div class="card-body" style="max-height: 70vh; overflow-y: auto;">
+                    @if (Model.CurrentMenu != null)
+                    {
+                        @if (Model.CurrentMenu.MainDishes.Any())
+                        {
+                            <h5 class="text-danger fw-bold mt-3">🍖 Ana Yemekler</h5>
+                            <ul class="list-unstyled ms-3">
+                                @foreach (var dish in Model.CurrentMenu.MainDishes)
+                                {
+                                    <li class="mb-1">• @dish</li>
+                                }
+                            </ul>
+                        }
+
+                        @if (Model.CurrentMenu.OliveOilDishes.Any())
+                        {
+                            <h5 class="text-success fw-bold mt-3">🫒 Zeytinyağlılar</h5>
+                            <ul class="list-unstyled ms-3">
+                                @foreach (var dish in Model.CurrentMenu.OliveOilDishes)
+                                {
+                                    <li class="mb-1">• @dish</li>
+                                }
+                            </ul>
+                        }
+
+                        @if (Model.CurrentMenu.Salads.Any())
+                        {
+                            <h5 class="fw-bold mt-3" style="color: #8BC34A;">🥗 Salatalar</h5>
+                            <ul class="list-unstyled ms-3">
+                                @foreach (var salad in Model.CurrentMenu.Salads)
+                                {
+                                    <li class="mb-1">• @salad</li>
+                                }
+                            </ul>
+                        }
+
+                        @if (Model.CurrentMenu.Appetizers.Any())
+                        {
+                            <h5 class="text-warning fw-bold mt-3">🍽️ Mezeler</h5>
+                            <ul class="list-unstyled ms-3">
+                                @foreach (var appetizer in Model.CurrentMenu.Appetizers)
+                                {
+                                    <li class="mb-1">• @appetizer</li>
+                                }
+                            </ul>
+                        }
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning" role="alert">
+                            <strong>Menü henüz eklenmemiş!</strong><br>
+                            Menü eklemek için "Menü Yönetimi" butonuna tıklayın.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Sağ Panel - Sipariş Verme -->
+        <div class="col-md-5">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">✅ Sipariş Ver</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Bilgilendirme Kartı -->
+                    <div class="card mb-3 border-info" style="background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);">
+                        <div class="card-body py-3">
+                            <div class="d-flex align-items-start">
+                                <div class="me-3" style="font-size: 2rem;">ℹ️</div>
+                                <div>
+                                    <h6 class="fw-bold text-primary mb-2">💰 Fiyat Bilgisi</h6>
+                                    <p class="mb-2 text-dark" style="font-size: 0.95rem;">
+                                        <strong>@Model.PriceInfo</strong>
+                                    </p>
+                                    <hr class="my-2" style="border-color: #90caf9;" />
+                                    <h6 class="fw-bold mb-2" style="color: @(Model.IsOrderingClosed ? "#d32f2f" : "#f57c00");">
+                                        ⏰ Son Sipariş Saati
+                                    </h6>
+                                    <p class="mb-0" style="font-size: 0.9rem; color: @(Model.IsOrderingClosed ? "#d32f2f" : "#e65100");">
+                                        @Model.DeadlineWarning
+                                    </p>
+                                    @if (Model.IsOrderingClosed)
+                                    {
+                                        <div class="alert alert-danger mt-2 mb-0 py-2">
+                                            <strong>🚫 Sipariş saati kapanmıştır!</strong> Yarın tekrar deneyin.
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="post">
+                        <fieldset disabled="@Model.IsOrderingClosed">
+                            <div class="mb-3">
+                                <label asp-for="FullName" class="form-label fw-bold">Ad Soyad</label>
+                                <input asp-for="FullName" class="form-control" placeholder="Adınızı ve soyadınızı girin" required />
+                                <span asp-validation-for="FullName" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="OrderDetails" class="form-label fw-bold">Sipariş Detayları</label>
+                                <small class="text-muted d-block mb-2">
+                                    (El ile yazın veya menüden seçerek yazın)
+                                </small>
+                                <textarea asp-for="OrderDetails" class="form-control" rows="8" 
+                                          placeholder="Örnek:&#10;Ana Yemek: İzmir Köfte&#10;Zeytinyağlı: Pırasa&#10;Salata: Karışık Salata&#10;Meze: Haydari" 
+                                          required></textarea>
+                                <span asp-validation-for="OrderDetails" class="text-danger"></span>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    @if (Model.IsOrderingClosed)
+                                    {
+                                        <text>🚫 Sipariş Saati Kapandı</text>
+                                    }
+                                    else
+                                    {
+                                        <text>✅ Siparişi Kaydet</text>
+                                    }
+                                </button>
+                            </div>
+                        </fieldset>
+                    </form>
+
+                    @if (Model.TodaysOrders.Any())
+                    {
+                        <hr class="my-4" />
+                        <h5 class="fw-bold">📋 Bugünkü Siparişler (@Model.TodaysOrders.Count)</h5>
+                        <div class="border rounded p-2" style="max-height: 200px; overflow-y: auto; background-color: #f8f9fa;">
+                            @foreach (var order in Model.TodaysOrders)
+                            {
+                                <div class="border-bottom pb-2 mb-2">
+                                    <strong class="text-primary">@order.FullName</strong>
+                                    <small class="text-muted d-block">@order.OrderDate.ToString("HH:mm")</small>
+                                    <small class="text-muted">@order.RequestText</small>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    
+    <script>
+        // Sayfa yüklendiğinde mesajları göster
+        $(document).ready(function() {
+            @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+            {
+                <text>
+                showToast('@Html.Raw(Model.SuccessMessage)', 'success');
+                </text>
+            }
+            
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <text>
+                showToast('@Html.Raw(Model.ErrorMessage)', 'error');
+                </text>
+            }
+        });
+    </script>
+}

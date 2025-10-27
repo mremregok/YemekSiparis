@@ -1,0 +1,19 @@
+# Git LFS - Büyük dosyalar için (gerekirse)
+# *.json filter=lfs diff=lfs merge=lfs -text
+
+# Metin dosyaları için satır sonu normalizasyonu
+*.cs text=auto
+*.json text=auto
+*.md text=auto
+*.txt text=auto
+*.cshtml text=auto
+*.csproj text=auto
+
+# Binary dosyalar
+*.dll binary
+*.exe binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+

@@ -1,0 +1,109 @@
+@page
+@model YemekSiparis.Pages.MenuManagementModel
+@{
+    ViewData["Title"] = "Menü Yönetimi";
+}
+
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-5 fw-bold text-warning">📋 Menü Yönetim Paneli</h1>
+            <p class="text-muted">Her kategori için yemekleri satır satır yapıştırın</p>
+        </div>
+        <div class="col-auto">
+            <a asp-page="/Index" class="btn btn-secondary btn-lg">
+                ← Ana Sayfaya Dön
+            </a>
+        </div>
+    </div>
+
+
+    <div class="card shadow">
+        <div class="card-body p-4">
+            <form method="post">
+                <!-- Tarih -->
+                <div class="mb-4">
+                    <label asp-for="MenuDate" class="form-label fw-bold fs-5">📅 Menü Tarihi</label>
+                    <input asp-for="MenuDate" type="date" class="form-control form-control-lg" required />
+                    <span asp-validation-for="MenuDate" class="text-danger"></span>
+                </div>
+
+                <hr class="my-4" />
+
+                <!-- Ana Yemekler -->
+                <div class="mb-4">
+                    <label asp-for="MainDishesText" class="form-label fw-bold fs-5 text-danger">🍖 Ana Yemekler</label>
+                    <small class="text-muted d-block mb-2">Her satıra bir yemek adı yazın</small>
+                    <textarea asp-for="MainDishesText" class="form-control" rows="6" 
+                              placeholder="İzmir köfte&#10;Köri soslu tavuk&#10;Piliç pane&#10;..."></textarea>
+                    <span asp-validation-for="MainDishesText" class="text-danger"></span>
+                </div>
+
+                <!-- Zeytinyağlılar -->
+                <div class="mb-4">
+                    <label asp-for="OliveOilText" class="form-label fw-bold fs-5 text-success">🫒 Zeytinyağlılar</label>
+                    <small class="text-muted d-block mb-2">Her satıra bir yemek adı yazın</small>
+                    <textarea asp-for="OliveOilText" class="form-control" rows="5" 
+                              placeholder="Z y kabak&#10;Pırasa&#10;Taze fasulye&#10;..."></textarea>
+                    <span asp-validation-for="OliveOilText" class="text-danger"></span>
+                </div>
+
+                <!-- Salatalar -->
+                <div class="mb-4">
+                    <label asp-for="SaladsText" class="form-label fw-bold fs-5" style="color: #8BC34A;">🥗 Salatalar</label>
+                    <small class="text-muted d-block mb-2">Her satıra bir salata adı yazın</small>
+                    <textarea asp-for="SaladsText" class="form-control" rows="5" 
+                              placeholder="Kısır&#10;Börülce salatası&#10;Karışık salata&#10;..."></textarea>
+                    <span asp-validation-for="SaladsText" class="text-danger"></span>
+                </div>
+
+                <!-- Mezeler -->
+                <div class="mb-4">
+                    <label asp-for="AppetizersText" class="form-label fw-bold fs-5 text-warning">🍽️ Mezeler</label>
+                    <small class="text-muted d-block mb-2">Her satıra bir meze adı yazın</small>
+                    <textarea asp-for="AppetizersText" class="form-control" rows="5" 
+                              placeholder="Atom&#10;Kuru cacık&#10;Y köz patlıcan&#10;..."></textarea>
+                    <span asp-validation-for="AppetizersText" class="text-danger"></span>
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a asp-page="/Index" class="btn btn-secondary btn-lg px-5">❌ İptal</a>
+                    <button type="submit" class="btn btn-success btn-lg px-5">💾 Menüyü Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model.CurrentMenu != null)
+    {
+        <div class="alert alert-info mt-4">
+            <strong>ℹ️ Not:</strong> Mevcut menü yüklenmiştir. Değişiklik yapıp kaydederseniz menü güncellenecektir.
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    
+    <script>
+        // Sayfa yüklendiğinde mesajları göster
+        $(document).ready(function() {
+            @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+            {
+                <text>
+                showToast('@Html.Raw(Model.SuccessMessage)', 'success');
+                </text>
+            }
+            
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <text>
+                showToast('@Html.Raw(Model.ErrorMessage)', 'error');
+                </text>
+            }
+        });
+    </script>
+}
+
