@@ -75,16 +75,13 @@ namespace YemekSiparis.Pages
                 var deadlineMinute = _configuration.GetValue<int>("OrderSettings:DeadlineMinute", 30);
                 ErrorMessage = $"❌ Sipariş saati geçmiştir! Siparişler en geç {deadlineHour:D2}:{deadlineMinute:D2} saatine kadar alınmaktadır.";
                 
-                CurrentMenu = _menuService.LoadMenu();
-                TodaysOrders = _orderService.LoadOrders();
-                return Page();
+                return RedirectToPage();
             }
             
             if (!ModelState.IsValid)
             {
-                CurrentMenu = _menuService.LoadMenu();
-                TodaysOrders = _orderService.LoadOrders();
-                return Page();
+                ErrorMessage = "⚠️ Lütfen tüm alanları doldurun.";
+                return RedirectToPage();
             }
 
             try
@@ -101,14 +98,20 @@ namespace YemekSiparis.Pages
                 
                 return RedirectToPage();
             }
+            catch (InvalidOperationException ex)
+            {
+                // Aynı ad-soyad hatası
+                _logger.LogWarning(ex, "Aynı ad-soyad ile sipariş verilmeye çalışıldı: {FullName}", FullName);
+                ErrorMessage = ex.Message;
+                
+                return RedirectToPage();
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Sipariş kaydedilirken hata oluştu");
-                ErrorMessage = $"Sipariş kaydedilirken hata oluştu: {ex.Message}";
+                ErrorMessage = $"❌ Sipariş kaydedilirken hata oluştu: {ex.Message}";
                 
-                CurrentMenu = _menuService.LoadMenu();
-                TodaysOrders = _orderService.LoadOrders();
-                return Page();
+                return RedirectToPage();
             }
         }
     }

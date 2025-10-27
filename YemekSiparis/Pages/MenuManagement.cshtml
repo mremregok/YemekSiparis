@@ -93,14 +93,14 @@
             @if (!string.IsNullOrEmpty(Model.SuccessMessage))
             {
                 <text>
-                showToast('@Html.Raw(Model.SuccessMessage)', 'success');
+                showToast(@Html.Raw(Json.Serialize(Model.SuccessMessage)), 'success');
                 </text>
             }
             
             @if (!string.IsNullOrEmpty(Model.ErrorMessage))
             {
                 <text>
-                showToast('@Html.Raw(Model.ErrorMessage)', 'error');
+                showToast(@Html.Raw(Json.Serialize(Model.ErrorMessage)), 'error');
                 </text>
             }
         });

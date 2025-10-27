@@ -1,6 +1,6 @@
 # Sultan Yemek Sipariş Uygulaması
 
-Modern ASP.NET Core Razor Pages tabanlı yemek sipariş yönetim sistemi.
+Modern ASP.NET Core Razor Pages tabanlı yemek sipariş yönetim sistemi. Yapay zeka ile geliştirildi, tamamen hobi amaçlıdır. (Claude 4.5 sonnet)
 
 ## 🎯 Özellikler
 

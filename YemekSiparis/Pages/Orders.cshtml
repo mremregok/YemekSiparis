@@ -81,62 +81,64 @@
     }
 </div>
 
-<script>
-    // Sayfa yüklendiğinde mesajları göster
-    $(document).ready(function() {
-        @if (!string.IsNullOrEmpty(Model.SuccessMessage))
-        {
-            <text>
-            showToast('@Html.Raw(Model.SuccessMessage)', 'success');
-            </text>
-        }
-        
-        // Clipboard kopyalama
-        @if (TempData["OrdersTextToCopy"] != null)
-        {
-            <text>
-            var textToCopy = @Html.Raw(Json.Serialize(TempData["OrdersTextToCopy"]));
+@section Scripts {
+    <script>
+        // Sayfa yüklendiğinde mesajları göster
+        $(document).ready(function() {
+            @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+            {
+                <text>
+                showToast(@Html.Raw(Json.Serialize(Model.SuccessMessage)), 'success');
+                </text>
+            }
             
-            // Modern Clipboard API kullan
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(textToCopy).then(function() {
-                    showToast('✅ Siparişler panoya kopyalandı!', 'success');
-                }).catch(function(err) {
-                    console.error('Clipboard hatası:', err);
-                    // Fallback yöntemi dene
+            // Clipboard kopyalama
+            @if (TempData["OrdersTextToCopy"] != null)
+            {
+                <text>
+                var textToCopy = @Html.Raw(Json.Serialize(TempData["OrdersTextToCopy"]));
+                
+                // Modern Clipboard API kullan
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(textToCopy).then(function() {
+                        showToast('✅ Siparişler panoya kopyalandı!', 'success');
+                    }).catch(function(err) {
+                        console.error('Clipboard hatası:', err);
+                        // Fallback yöntemi dene
+                        copyToClipboardFallback(textToCopy);
+                    });
+                } else {
+                    // Fallback yöntemi
                     copyToClipboardFallback(textToCopy);
-                });
-            } else {
-                // Fallback yöntemi
-                copyToClipboardFallback(textToCopy);
+                }
+                </text>
             }
-            </text>
-        }
-    });
-    
-    // Fallback clipboard kopyalama fonksiyonu
-    function copyToClipboardFallback(text) {
-        var textArea = document.createElement("textarea");
-        textArea.value = text;
-        textArea.style.position = "fixed";
-        textArea.style.left = "-999999px";
-        textArea.style.top = "-999999px";
-        document.body.appendChild(textArea);
-        textArea.focus();
-        textArea.select();
+        });
         
-        try {
-            var successful = document.execCommand('copy');
-            if (successful) {
-                showToast('✅ Siparişler panoya kopyalandı!', 'success');
-            } else {
-                showToast('❌ Panoya kopyalama başarısız oldu.', 'error');
+        // Fallback clipboard kopyalama fonksiyonu
+        function copyToClipboardFallback(text) {
+            var textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-999999px";
+            textArea.style.top = "-999999px";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                var successful = document.execCommand('copy');
+                if (successful) {
+                    showToast('✅ Siparişler panoya kopyalandı!', 'success');
+                } else {
+                    showToast('❌ Panoya kopyalama başarısız oldu.', 'error');
+                }
+            } catch (err) {
+                showToast('❌ Panoya kopyalama desteklenmiyor: ' + err, 'error');
             }
-        } catch (err) {
-            showToast('❌ Panoya kopyalama desteklenmiyor: ' + err, 'error');
+            
+            document.body.removeChild(textArea);
         }
-        
-        document.body.removeChild(textArea);
-    }
-</script>
+    </script>
+}
 
