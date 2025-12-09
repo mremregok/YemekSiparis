@@ -1,5 +1,6 @@
 @page
 @model YemekSiparis.Pages.OrdersModel
+@inject YemekSiparis.Services.TimeService TimeService
 @{
     ViewData["Title"] = "Siparişler";
 }
@@ -8,7 +9,7 @@
     <div class="row mb-4">
         <div class="col">
             <h1 class="display-5 fw-bold text-success">📄 Bugünkü Siparişler</h1>
-            <p class="text-muted">@DateTime.Today.ToString("dd MMMM yyyy") - Toplam: @Model.Orders.Count sipariş</p>
+            <p class="text-muted">@TimeService.GetToday().ToString("dd MMMM yyyy") - Toplam: @Model.Orders.Count sipariş</p>
         </div>
         <div class="col-auto">
             <a asp-page="/Index" class="btn btn-secondary btn-lg me-2">

@@ -32,6 +32,7 @@ namespace YemekSiparis
             // Servislerimizi ekle
             builder.Services.AddSingleton<MenuService>();
             builder.Services.AddSingleton<OrderService>();
+            builder.Services.AddSingleton<TimeService>();
 
             var app = builder.Build();
 

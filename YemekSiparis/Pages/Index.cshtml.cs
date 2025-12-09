@@ -10,13 +10,15 @@ namespace YemekSiparis.Pages
     {
         private readonly MenuService _menuService;
         private readonly OrderService _orderService;
+        private readonly TimeService _timeService;
         private readonly ILogger<IndexModel> _logger;
         private readonly IConfiguration _configuration;
 
-        public IndexModel(MenuService menuService, OrderService orderService, ILogger<IndexModel> logger, IConfiguration configuration)
+        public IndexModel(MenuService menuService, OrderService orderService, TimeService timeService, ILogger<IndexModel> logger, IConfiguration configuration)
         {
             _menuService = menuService;
             _orderService = orderService;
+            _timeService = timeService;
             _logger = logger;
             _configuration = configuration;
         }
@@ -59,7 +61,7 @@ namespace YemekSiparis.Pages
             DeadlineWarning = string.Format(warningTemplate, deadlineTime);
             
             // Sipariş saati kontrolü
-            var now = DateTime.Now;
+            var now = _timeService.GetNow();
             var deadline = new DateTime(now.Year, now.Month, now.Day, deadlineHour, deadlineMinute, 0);
             IsOrderingClosed = now > deadline;
         }
@@ -90,7 +92,7 @@ namespace YemekSiparis.Pages
                 {
                     FullName = FullName,
                     RequestText = OrderDetails,
-                    OrderDate = DateTime.Now
+                    OrderDate = _timeService.GetNow()
                 };
 
                 _orderService.AddOrder(order);

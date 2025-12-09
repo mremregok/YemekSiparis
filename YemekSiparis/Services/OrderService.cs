@@ -8,10 +8,12 @@ namespace YemekSiparis.Services
     {
         private readonly string _ordersFilePath = "Data/orders.json";
         private readonly ILogger<OrderService> _logger;
+        private readonly TimeService _timeService;
 
-        public OrderService(ILogger<OrderService> logger)
+        public OrderService(ILogger<OrderService> logger, TimeService timeService)
         {
             _logger = logger;
+            _timeService = timeService;
             EnsureDataDirectory();
         }
 
@@ -34,7 +36,7 @@ namespace YemekSiparis.Services
                     var orders = JsonConvert.DeserializeObject<List<Order>>(json) ?? new List<Order>();
                     
                     // Eski siparişleri temizle (bugünün tarihinden önceki)
-                    var today = DateTime.Today;
+                    var today = _timeService.GetToday();
                     orders = orders.Where(o => o.OrderDate.Date == today).ToList();
                     
                     // Temizlenmiş listeyi kaydet
@@ -77,7 +79,7 @@ namespace YemekSiparis.Services
                 throw new InvalidOperationException($"'{order.FullName}' adına zaten bir sipariş mevcut. Lütfen farklı bir ad kullanın veya mevcut siparişi düzenleyin.");
             }
             
-            order.OrderDate = DateTime.Now;
+            order.OrderDate = _timeService.GetNow();
             orders.Add(order);
             SaveOrders(orders);
         }

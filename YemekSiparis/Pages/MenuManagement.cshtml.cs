@@ -10,18 +10,21 @@ namespace YemekSiparis.Pages
     {
         private readonly MenuService _menuService;
         private readonly ILogger<MenuManagementModel> _logger;
+        private readonly TimeService _timeService;
 
-        public MenuManagementModel(MenuService menuService, ILogger<MenuManagementModel> logger)
+        public MenuManagementModel(MenuService menuService, ILogger<MenuManagementModel> logger, TimeService timeService)
         {
             _menuService = menuService;
             _logger = logger;
+            _timeService = timeService;
+            MenuDate = _timeService.GetToday();
         }
 
         public Menu? CurrentMenu { get; set; }
 
         [BindProperty]
         [Required(ErrorMessage = "Lütfen menü tarihini seçiniz")]
-        public DateTime MenuDate { get; set; } = DateTime.Today;
+        public DateTime MenuDate { get; set; }
 
         [BindProperty]
         public string MainDishesText { get; set; } = string.Empty;
