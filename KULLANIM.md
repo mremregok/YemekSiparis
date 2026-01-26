@@ -144,7 +144,7 @@ Salata: Karışık Salata
 
 - **Her gün** uygulamayı ilk açtığınızda eski tarihli siparişler otomatik silinir
 - Sadece **bugünün siparişleri** gösterilir ve işlenir
-- Menü tarihe bağlı değildir, dilediğiniz tarih için menü oluşturabilirsiniz
+- Menü tarihi, eklendiği günün tarihidir.
 
 ## 💡 İpuçları ve Püf Noktaları
 
